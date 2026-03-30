@@ -4,7 +4,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Header } from '@/components/layout/Header';
 import { AppSidebar } from '@/components/layout/AppSidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
-import { Play, ThumbsUp, MessageCircle, Share2, MoreVertical, Music2 } from 'lucide-react';
+import { Play, ThumbsUp, MessageCircle, Share2, MoreVertical, Music2, UserPlus } from 'lucide-react';
 import { db } from '@/firebase';
 import { collection, query, where, orderBy, limit } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
@@ -13,7 +13,6 @@ import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
 export default function ShortsPage() {
-  // Memoize the query to prevent infinite render loops
   const shortsQuery = React.useMemo(() => query(
     collection(db, 'videos'), 
     where('type', '==', 'short'),
@@ -30,7 +29,7 @@ export default function ShortsPage() {
       <AppSidebar />
       <SidebarInset className="bg-black">
         <Header />
-        <main className="flex-1 overflow-y-scroll snap-y snap-mandatory h-[calc(100vh-112px)] no-scrollbar">
+        <main className="flex-1 overflow-y-scroll snap-y snap-mandatory h-[calc(100vh-56px)] no-scrollbar">
           {shorts && shorts.length > 0 ? (
             shorts.map((short) => (
               <ShortItem key={short.id} short={short} />
@@ -47,7 +46,6 @@ export default function ShortsPage() {
             </div>
           )}
           
-          {/* Ad Placeholder for Shorts */}
           <div className="snap-start h-full w-full flex items-center justify-center bg-secondary/10 p-4">
             <div className="ad-placeholder h-[500px] w-full max-w-sm rounded-3xl">
               Vertical Video Advertisement
@@ -62,6 +60,36 @@ export default function ShortsPage() {
 function ShortItem({ short }: { short: any }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Auto-play / pause logic on scroll
+  useEffect(() => {
+    const options = {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.8
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          videoRef.current?.play().catch(() => {});
+          setIsPlaying(true);
+        } else {
+          videoRef.current?.pause();
+          setIsPlaying(false);
+        }
+      });
+    }, options);
+
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+
+    return () => {
+      if (containerRef.current) observer.unobserve(containerRef.current);
+    };
+  }, []);
 
   const togglePlay = () => {
     if (videoRef.current) {
@@ -75,83 +103,82 @@ function ShortItem({ short }: { short: any }) {
   };
 
   return (
-    <div className="snap-start relative h-full w-full flex items-center justify-center bg-black overflow-hidden">
-      <div className="relative aspect-[9/16] h-full max-h-[85vh] w-auto bg-secondary rounded-2xl overflow-hidden shadow-2xl group">
-        {!isPlaying && (
-          <div className="absolute inset-0 z-10">
-            <Image 
-              src={short.thumbnail} 
-              alt={short.title}
-              fill
-              className="object-cover"
-            />
-            <div 
-              onClick={togglePlay}
-              className="absolute inset-0 flex items-center justify-center bg-black/20 cursor-pointer"
-            >
-              <div className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
-                <Play className="h-8 w-8 text-white fill-current ml-1" />
-              </div>
-            </div>
-          </div>
-        )}
+    <div ref={containerRef} className="snap-start relative h-full w-full flex items-center justify-center bg-black overflow-hidden">
+      <div className="relative aspect-[9/16] h-full max-h-[100vh] w-auto bg-secondary overflow-hidden shadow-2xl group">
+        {/* Anti-Download Privacy: contextMenu prevented in PrivacyProvider */}
         <video 
           ref={videoRef}
           src={short.videoUrl} 
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover cursor-pointer"
           loop
+          playsInline
+          controlsList="nodownload" // Anti-Download attribute
           onClick={togglePlay}
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
         />
 
-        {/* Overlay Info */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-20">
-          <div className="flex flex-col gap-3">
+        {/* Play State Indicator */}
+        {!isPlaying && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/10 z-10 pointer-events-none">
+            <div className="w-16 h-16 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+              <Play className="h-8 w-8 text-white fill-current ml-1 opacity-60" />
+            </div>
+          </div>
+        )}
+
+        {/* Bottom Metadata Overlay */}
+        <div className="absolute bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-black/90 via-black/40 to-transparent z-20 pointer-events-none">
+          <div className="flex flex-col gap-3 pointer-events-auto max-w-[80%]">
             <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-full bg-primary/20 border border-white/20 flex items-center justify-center text-white font-bold">
+              <div className="w-10 h-10 rounded-full bg-primary/20 border border-white/20 flex items-center justify-center text-white font-bold text-sm">
                 {short.channelName.charAt(0)}
               </div>
-              <span className="font-bold text-white shadow-sm">@{short.channelName}</span>
-              <Button size="sm" className="h-8 rounded-full px-4 bg-white text-black hover:bg-white/90 font-bold ml-2">
-                Follow
-              </Button>
+              <span className="font-bold text-white shadow-sm text-sm">@{short.channelName}</span>
+              <button className="flex items-center gap-1 bg-primary px-3 py-1 rounded-full text-[11px] font-bold text-white hover:bg-primary/90 transition-colors ml-2">
+                <UserPlus className="h-3 w-3" /> Follow
+              </button>
             </div>
-            <p className="text-white text-sm line-clamp-2 pr-12 drop-shadow-md">
+            <p className="text-white text-[13px] font-medium line-clamp-2 drop-shadow-md pr-4">
               {short.title}
             </p>
-            <div className="flex items-center gap-2 text-white/80 text-xs">
+            <div className="flex items-center gap-2 text-white/70 text-[11px]">
               <Music2 className="h-3 w-3" />
               <span className="truncate">Original Sound - {short.channelName}</span>
             </div>
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="absolute right-2 bottom-20 flex flex-col items-center gap-6 z-20">
-          <div className="flex flex-col items-center gap-1">
-            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/20">
+        {/* Right-Side Interaction Buttons (Modern Shorts Style) */}
+        <div className="absolute right-3 bottom-24 flex flex-col items-center gap-6 z-30">
+          <div className="flex flex-col items-center gap-1 group">
+            <button className="h-12 w-12 rounded-full bg-white/10 backdrop-blur-xl text-white flex items-center justify-center hover:bg-white/20 transition-all active:scale-90 border border-white/10">
               <ThumbsUp className="h-6 w-6" />
-            </Button>
-            <span className="text-[10px] font-bold text-white">{short.views}</span>
+            </button>
+            <span className="text-[11px] font-bold text-white drop-shadow-lg">{short.views || '0'}</span>
           </div>
-          <div className="flex flex-col items-center gap-1">
-            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/20">
+          
+          <div className="flex flex-col items-center gap-1 group">
+            <button className="h-12 w-12 rounded-full bg-white/10 backdrop-blur-xl text-white flex items-center justify-center hover:bg-white/20 transition-all active:scale-90 border border-white/10">
               <MessageCircle className="h-6 w-6" />
-            </Button>
-            <span className="text-[10px] font-bold text-white">42</span>
+            </button>
+            <span className="text-[11px] font-bold text-white drop-shadow-lg">42</span>
           </div>
-          <div className="flex flex-col items-center gap-1">
-            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full bg-white/10 backdrop-blur-md text-white hover:bg-white/20">
+          
+          <div className="flex flex-col items-center gap-1 group">
+            <button className="h-12 w-12 rounded-full bg-white/10 backdrop-blur-xl text-white flex items-center justify-center hover:bg-white/20 transition-all active:scale-90 border border-white/10">
               <Share2 className="h-6 w-6" />
-            </Button>
-            <span className="text-[10px] font-bold text-white">Share</span>
+            </button>
+            <span className="text-[11px] font-bold text-white drop-shadow-lg">Share</span>
           </div>
-          <Button variant="ghost" size="icon" className="h-10 w-10 text-white">
+
+          <button className="h-10 w-10 flex items-center justify-center text-white/60 hover:text-white transition-colors">
             <MoreVertical className="h-5 w-5" />
-          </Button>
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-tr from-primary to-purple-500 p-0.5 animate-spin-slow">
-             <div className="w-full h-full rounded-lg bg-black flex items-center justify-center">
+          </button>
+
+          {/* Animated Record Icon */}
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-purple-600 p-0.5 animate-spin-slow shadow-lg shadow-primary/20">
+             <div className="w-full h-full rounded-xl bg-black flex items-center justify-center border border-white/10">
                 <Music2 className="h-4 w-4 text-white" />
              </div>
           </div>

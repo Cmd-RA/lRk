@@ -14,9 +14,26 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { useDoc } from '@/firebase/firestore/use-doc';
-import { Upload, Tv, LayoutDashboard, PlusCircle, DollarSign, Eye, TrendingUp, LogIn, LogOut, ShieldCheck, UserCircle, PlaySquare, Video as VideoIcon } from 'lucide-react';
+import { 
+  Upload, 
+  Tv, 
+  LayoutDashboard, 
+  PlusCircle, 
+  DollarSign, 
+  Eye, 
+  TrendingUp, 
+  LogIn, 
+  LogOut, 
+  ShieldCheck, 
+  UserCircle, 
+  PlaySquare, 
+  Video as VideoIcon, 
+  AlertTriangle,
+  ShieldAlert
+} from 'lucide-react';
 import { sendTelegramInteraction } from '@/app/lib/telegram-api';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useUser();
@@ -31,7 +48,6 @@ export default function DashboardPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [stats, setStats] = useState({ totalViews: 0, earnings: 0 });
 
-  // Memoize document reference
   const channelRef = React.useMemo(() => 
     user ? doc(db, 'channels', user.uid) : null
   , [user]);
@@ -211,6 +227,20 @@ export default function DashboardPage() {
             </Card>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+              {/* Security & Policy Warning */}
+              <div className="lg:col-span-4 mb-4">
+                <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-foreground">
+                  <ShieldAlert className="h-5 w-5 text-destructive" />
+                  <AlertTitle className="font-bold text-destructive flex items-center gap-2">
+                    STRICT MONETIZATION POLICY
+                  </AlertTitle>
+                  <AlertDescription className="text-sm space-y-2">
+                    <p>• केवल अपने फोन से रिकॉर्ड किया गया ओरिजिनल कंटेंट ही अपलोड करें।</p>
+                    <p>• किसी दूसरी वेबसाइट, यूट्यूब या सोशल मीडिया का वीडियो अपलोड करने पर चैनल मोनेटाइज नहीं होगा और अकाउंट तुरंत डिलीट कर दिया जाएगा।</p>
+                  </AlertDescription>
+                </Alert>
+              </div>
+
               {/* Stats Section */}
               <div className="lg:col-span-4 grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                 <Card className="bg-secondary/20 border-white/5 rounded-2xl">
