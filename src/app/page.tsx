@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Header } from '@/components/layout/Header';
 import { AppSidebar } from '@/components/layout/AppSidebar';
@@ -7,7 +6,7 @@ import { VideoCard } from '@/components/video/VideoCard';
 import { getTelegramVideos } from '@/app/lib/telegram-api';
 import { Badge } from '@/components/ui/badge';
 
-const categories = ["All", "Tech", "Gaming", "Crypto", "Development", "AI", "Economy", "Music", "Live", "Podcasts"];
+const categories = ["All", "Tech", "Gaming", "Crypto", "AI", "Development", "Live", "Music"];
 
 export default async function Home() {
   const videos = await getTelegramVideos();
@@ -17,9 +16,9 @@ export default async function Home() {
       <AppSidebar />
       <SidebarInset>
         <Header />
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-y-auto pb-20 md:pb-6">
           {/* Categories bar */}
-          <div className="sticky top-14 z-40 bg-background/95 backdrop-blur px-4 py-3 border-b border-border/20 flex gap-3 overflow-x-auto no-scrollbar">
+          <div className="sticky top-14 z-40 bg-background/95 backdrop-blur px-4 py-3 border-b border-border/10 flex gap-2 overflow-x-auto no-scrollbar">
             {categories.map((cat) => (
               <Badge 
                 key={cat} 
@@ -31,11 +30,29 @@ export default async function Home() {
             ))}
           </div>
 
-          <div className="p-4 sm:p-6">
+          <div className="p-4 sm:p-6 space-y-8">
+            {/* Top Ad Slot */}
+            <div className="ad-placeholder">
+              Advertisement Slot #1 (Header)
+            </div>
+
             <div className="video-grid">
-              {videos.map((video) => (
-                <VideoCard key={video.id} video={video} />
+              {videos.map((video, index) => (
+                <React.Fragment key={video.id}>
+                  <VideoCard video={video} />
+                  {/* Insert Ad every 4 videos */}
+                  {(index + 1) % 4 === 0 && (
+                    <div className="ad-placeholder col-span-full h-40">
+                      In-Feed Advertisement Slot
+                    </div>
+                  )}
+                </React.Fragment>
               ))}
+            </div>
+
+            {/* Bottom Ad Slot */}
+            <div className="ad-placeholder">
+              Advertisement Slot #2 (Footer)
             </div>
           </div>
         </main>

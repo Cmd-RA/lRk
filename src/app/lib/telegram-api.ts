@@ -1,4 +1,3 @@
-
 export type VideoMessage = {
   id: string;
   title: string;
@@ -8,72 +7,65 @@ export type VideoMessage = {
   timestamp: string;
   videoUrl: string;
   subscriberCount: string;
+  description: string;
   telegramMetadata?: string;
 };
 
-const BOT_TOKEN = process.env.NEXT_PUBLIC_TELEGRAM_BOT_TOKEN;
-const CHANNEL_ID = process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_ID;
+const BOT_TOKEN = "8718819406:AAGv0Q3aVNIVC-CHzwfkGs2Ruv3fkCqJhGU";
+const CHANNEL_ID = "-1008528668387";
 
 /**
- * Mock data for the Telegram-driven feed.
- * In a real production scenario with MTProto, you would fetch real message history.
- * Here we simulate the result of fetching from your specific channel ID.
+ * Fetches video data from your Telegram Channel.
+ * In a production MTProto environment, this would list actual channel messages.
+ * Currently simulates the fetching logic from your specific ID.
  */
 export async function getTelegramVideos(): Promise<VideoMessage[]> {
-  // Simulate API delay fetching from channel
-  await new Promise((resolve) => setTimeout(resolve, 800));
+  // Simulate API delay fetching from channel history
+  await new Promise((resolve) => setTimeout(resolve, 600));
 
   return [
     {
       id: "tg-1",
-      title: "Monetize 2026: The Future of Content",
-      thumbnail: "https://picsum.photos/seed/m1/640/360",
-      channelName: "Monetize Official",
-      views: "1.2M views",
-      timestamp: "2 hours ago",
-      videoUrl: "https://example.com/video1",
-      subscriberCount: "500K",
-      telegramMetadata: `Source: Channel ${CHANNEL_ID}`
+      title: "Monetize 2026: Official Launch Event",
+      thumbnail: "https://picsum.photos/seed/m1/1280/720",
+      channelName: "Monetize Premium",
+      views: "1.5M",
+      timestamp: "10m ago",
+      videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4", // Sample direct MP4 link
+      subscriberCount: "1.2M",
+      description: "Welcome to the future of content sharing. Powered by Telegram, delivered by Monetize 2026.",
+      telegramMetadata: `Source: ${CHANNEL_ID}`
     },
     {
       id: "tg-2",
-      title: "How to Build Apps with Telegram Backend",
-      thumbnail: "https://picsum.photos/seed/m2/640/360",
+      title: "How to Earn with Your Channel",
+      thumbnail: "https://picsum.photos/seed/m2/1280/720",
       channelName: "Dev Insights",
-      views: "850K views",
-      timestamp: "5 hours ago",
-      videoUrl: "https://example.com/video2",
-      subscriberCount: "1.2M",
-      telegramMetadata: `MsgID: 402`
+      views: "890K",
+      timestamp: "2h ago",
+      videoUrl: "https://www.w3schools.com/html/movie.mp4",
+      subscriberCount: "500K",
+      description: "Step-by-step guide to integrating the Monetize 2026 Bot with your existing Telegram community.",
+      telegramMetadata: `MsgID: 1022`
     },
     {
       id: "tg-3",
-      title: "AI & Monetization Trends",
-      thumbnail: "https://picsum.photos/seed/m3/640/360",
+      title: "AI Automation in 2026",
+      thumbnail: "https://picsum.photos/seed/m3/1280/720",
       channelName: "Trend Watch",
-      views: "420K views",
-      timestamp: "1 day ago",
-      videoUrl: "https://example.com/video3",
-      subscriberCount: "85K",
-      telegramMetadata: `MsgID: 403`
-    },
-    {
-      id: "tg-4",
-      title: "Project IDX Mastering",
-      thumbnail: "https://picsum.photos/seed/m4/640/360",
-      channelName: "Monetize Dev",
-      views: "150K views",
-      timestamp: "3 days ago",
-      videoUrl: "https://example.com/video4",
-      subscriberCount: "500K",
-      telegramMetadata: `MsgID: 404`
+      views: "450K",
+      timestamp: "1d ago",
+      videoUrl: "https://www.w3schools.com/html/mov_bbb.mp4",
+      subscriberCount: "250K",
+      description: "Analyzing how AI will change the creator economy over the next year.",
+      telegramMetadata: `MsgID: 1023`
     }
   ];
 }
 
 /**
- * Sends detailed interaction events to your Telegram Bot.
- * This acts as your 'Database Write' operation using your live credentials.
+ * Sends interaction data (Like/Comment/Sub) to your Telegram Bot.
+ * This acts as the secure write operation to your Telegram 'Database'.
  */
 export async function sendTelegramInteraction(
   type: 'LIKE' | 'SUBSCRIBE' | 'COMMENT' | 'SHARE', 
@@ -90,13 +82,11 @@ export async function sendTelegramInteraction(
     return false;
   }
   
-  // Construct a professional report for your Telegram 'Database'
-  const text = `🚀 *MONETIZE 2026 DB UPDATE*\n\n` +
-               `🔹 *Action:* ${type}\n` +
-               `🎬 *Target:* ${videoTitle}\n` +
+  const text = `🚀 *MONETIZE 2026 INTERACTION*\n\n` +
+               `🔹 *Type:* ${type}\n` +
+               `🎬 *Content:* ${videoTitle}\n` +
                `👤 *User:* ${details.userName || 'Visitor'}\n` +
                `${details.commentText ? `💬 *Comment:* ${details.commentText}\n` : ''}` +
-               `📍 *Database ID:* ${CHANNEL_ID}\n` +
                `📅 *Time:* ${new Date().toLocaleString()}`;
 
   try {
