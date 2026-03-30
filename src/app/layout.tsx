@@ -3,6 +3,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/toaster";
+import { BottomNav } from "@/components/layout/BottomNav";
 
 export const metadata: Metadata = {
   title: 'Monetize 2026 | Next-Gen Video Sharing',
@@ -21,9 +22,10 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased overflow-x-hidden">
+      <body className="font-body antialiased overflow-x-hidden pb-16 md:pb-0">
         <SidebarProvider defaultOpen={true}>
           {children}
+          <BottomNav />
           <Toaster />
         </SidebarProvider>
       </body>

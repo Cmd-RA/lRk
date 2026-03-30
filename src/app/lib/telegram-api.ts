@@ -11,7 +11,7 @@ export type VideoMessage = {
   telegramMetadata?: string;
 };
 
-// In a real app, these would come from process.env and a real fetch to Telegram API
+// In a real app, these would come from your Telegram Channel
 export async function getTelegramVideos(): Promise<VideoMessage[]> {
   // Simulate API delay
   await new Promise((resolve) => setTimeout(resolve, 800));
@@ -26,7 +26,7 @@ export async function getTelegramVideos(): Promise<VideoMessage[]> {
       timestamp: "2 hours ago",
       videoUrl: "https://example.com/video1",
       subscriberCount: "500K",
-      telegramMetadata: "Message ID: 12345, Views: 1200000, Date: 2026-05-20"
+      telegramMetadata: "Message ID: 12345"
     },
     {
       id: "tg-2",
@@ -36,8 +36,7 @@ export async function getTelegramVideos(): Promise<VideoMessage[]> {
       views: "850K views",
       timestamp: "5 hours ago",
       videoUrl: "https://example.com/video2",
-      subscriberCount: "1.2M",
-      telegramMetadata: "Message ID: 12346, Forwarded from CryptoNews"
+      subscriberCount: "1.2M"
     },
     {
       id: "tg-3",
@@ -47,8 +46,7 @@ export async function getTelegramVideos(): Promise<VideoMessage[]> {
       views: "420K views",
       timestamp: "1 day ago",
       videoUrl: "https://example.com/video3",
-      subscriberCount: "85K",
-      telegramMetadata: "Message ID: 12347, Hashtags: #AI #Future"
+      subscriberCount: "85K"
     },
     {
       id: "tg-4",
@@ -58,28 +56,38 @@ export async function getTelegramVideos(): Promise<VideoMessage[]> {
       views: "3M views",
       timestamp: "3 days ago",
       videoUrl: "https://example.com/video4",
-      subscriberCount: "2.5M",
-      telegramMetadata: "Official announcement from the core team."
-    },
-    {
-      id: "tg-5",
-      title: "Building a YouTube Clone with AI",
-      thumbnail: "https://picsum.photos/seed/v5/640/360",
-      channelName: "Code Wizard",
-      views: "150K views",
-      timestamp: "1 week ago",
-      videoUrl: "https://example.com/video5",
-      subscriberCount: "12K"
-    },
-    {
-      id: "tg-6",
-      title: "Cybersecurity in the Metaverse",
-      thumbnail: "https://picsum.photos/seed/v6/640/360",
-      channelName: "Security Pro",
-      views: "98K views",
-      timestamp: "2 weeks ago",
-      videoUrl: "https://example.com/video6",
-      subscriberCount: "45K"
+      subscriberCount: "2.5M"
     }
   ];
+}
+
+/**
+ * Sends an interaction event to your Telegram Bot
+ * You will need to set TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_ID in your .env
+ */
+export async function sendTelegramInteraction(type: 'like' | 'subscribe' | 'comment', videoTitle: string, extra?: string) {
+  const token = process.env.NEXT_PUBLIC_TELEGRAM_BOT_TOKEN || 'YOUR_BOT_TOKEN';
+  const chatId = process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_ID || 'YOUR_CHANNEL_ID';
+  
+  const text = `🚀 *New Interaction on Monetize 2026*\n\n` +
+               `*Type:* ${type.toUpperCase()}\n` +
+               `*Video:* ${videoTitle}\n` +
+               `${extra ? `*Details:* ${extra}\n` : ''}` +
+               `*Time:* ${new Date().toLocaleString()}`;
+
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: text,
+        parse_mode: 'Markdown'
+      })
+    });
+    return response.ok;
+  } catch (error) {
+    console.error("Failed to send telegram message", error);
+    return false;
+  }
 }
