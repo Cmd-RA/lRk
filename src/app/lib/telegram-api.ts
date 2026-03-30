@@ -11,7 +11,11 @@ export type VideoMessage = {
   telegramMetadata?: string;
 };
 
-// In a real app, these would come from your Telegram Channel
+/**
+ * Mock data for the Telegram-driven feed.
+ * In a real scenario, you could use a bot to fetch the latest messages from your channel
+ * and return them as this structured JSON.
+ */
 export async function getTelegramVideos(): Promise<VideoMessage[]> {
   // Simulate API delay
   await new Promise((resolve) => setTimeout(resolve, 800));
@@ -26,7 +30,7 @@ export async function getTelegramVideos(): Promise<VideoMessage[]> {
       timestamp: "2 hours ago",
       videoUrl: "https://example.com/video1",
       subscriberCount: "500K",
-      telegramMetadata: "Message ID: 12345"
+      telegramMetadata: "MsgID: 101"
     },
     {
       id: "tg-2",
@@ -36,7 +40,8 @@ export async function getTelegramVideos(): Promise<VideoMessage[]> {
       views: "850K views",
       timestamp: "5 hours ago",
       videoUrl: "https://example.com/video2",
-      subscriberCount: "1.2M"
+      subscriberCount: "1.2M",
+      telegramMetadata: "MsgID: 102"
     },
     {
       id: "tg-3",
@@ -46,34 +51,37 @@ export async function getTelegramVideos(): Promise<VideoMessage[]> {
       views: "420K views",
       timestamp: "1 day ago",
       videoUrl: "https://example.com/video3",
-      subscriberCount: "85K"
-    },
-    {
-      id: "tg-4",
-      title: "Monetize 2026 Launch Event",
-      thumbnail: "https://picsum.photos/seed/v4/640/360",
-      channelName: "Monetize Official",
-      views: "3M views",
-      timestamp: "3 days ago",
-      videoUrl: "https://example.com/video4",
-      subscriberCount: "2.5M"
+      subscriberCount: "85K",
+      telegramMetadata: "MsgID: 103"
     }
   ];
 }
 
 /**
- * Sends an interaction event to your Telegram Bot
- * You will need to set TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_ID in your .env
+ * Sends detailed interaction events to your Telegram Bot.
+ * This acts as your 'Database Write' operation.
  */
-export async function sendTelegramInteraction(type: 'like' | 'subscribe' | 'comment', videoTitle: string, extra?: string) {
+export async function sendTelegramInteraction(
+  type: 'LIKE' | 'SUBSCRIBE' | 'COMMENT' | 'SHARE', 
+  videoTitle: string, 
+  details: { 
+    userId?: string; 
+    userName?: string; 
+    commentText?: string; 
+    extra?: string 
+  } = {}
+) {
   const token = process.env.NEXT_PUBLIC_TELEGRAM_BOT_TOKEN || 'YOUR_BOT_TOKEN';
   const chatId = process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_ID || 'YOUR_CHANNEL_ID';
   
-  const text = `🚀 *New Interaction on Monetize 2026*\n\n` +
-               `*Type:* ${type.toUpperCase()}\n` +
-               `*Video:* ${videoTitle}\n` +
-               `${extra ? `*Details:* ${extra}\n` : ''}` +
-               `*Time:* ${new Date().toLocaleString()}`;
+  // Construct a structured message for the 'Database' log in Telegram
+  const text = `🔔 *DATABASE UPDATE: ${type}*\n\n` +
+               `🎬 *Video:* ${videoTitle}\n` +
+               `👤 *User:* ${details.userName || 'Anonymous User'}\n` +
+               `🆔 *User ID:* ${details.userId || 'N/A'}\n` +
+               `${details.commentText ? `💬 *Comment:* ${details.commentText}\n` : ''}` +
+               `${details.extra ? `ℹ️ *Meta:* ${details.extra}\n` : ''}` +
+               `📅 *Timestamp:* ${new Date().toLocaleString()}`;
 
   try {
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -87,7 +95,7 @@ export async function sendTelegramInteraction(type: 'like' | 'subscribe' | 'comm
     });
     return response.ok;
   } catch (error) {
-    console.error("Failed to send telegram message", error);
+    console.error("Telegram DB Write Error:", error);
     return false;
   }
 }
