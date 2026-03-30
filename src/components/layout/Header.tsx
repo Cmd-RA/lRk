@@ -7,8 +7,18 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 export function Header() {
+  const { toast } = useToast();
+
+  const handleInstall = () => {
+    toast({
+      title: "Installing Monetize 2026",
+      description: "Adding to your home screen... Experience the full Telegram-integrated UX.",
+    });
+  };
+
   return (
     <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border/40 px-4 h-14 flex items-center justify-between">
       <div className="flex items-center gap-4">
@@ -37,7 +47,12 @@ export function Header() {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-4">
-        <Button variant="outline" size="sm" className="hidden sm:flex items-center gap-2 rounded-full border-primary text-primary hover:bg-primary/10">
+        <Button 
+          onClick={handleInstall}
+          variant="outline" 
+          size="sm" 
+          className="hidden sm:flex items-center gap-2 rounded-full border-primary text-primary hover:bg-primary/10"
+        >
           <Download className="h-4 w-4" />
           Install App
         </Button>
