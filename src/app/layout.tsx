@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { PrivacyProvider } from '@/components/security/PrivacyProvider';
 import { OnboardingModal } from '@/components/pwa/OnboardingModal';
+import { Footer } from '@/components/layout/Footer';
 
 export const metadata: Metadata = {
   title: 'Monetize 2026 | Next-Gen Video Sharing',
@@ -28,7 +29,10 @@ export default function RootLayout({
       <body className="font-body antialiased overflow-x-hidden pb-16 md:pb-0">
         <PrivacyProvider>
           <SidebarProvider defaultOpen={true}>
-            {children}
+            <div className="flex flex-col min-h-screen w-full">
+              {children}
+              <Footer />
+            </div>
             <BottomNav />
             <OnboardingModal />
             <Toaster />
