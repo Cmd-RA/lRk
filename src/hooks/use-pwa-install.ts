@@ -8,7 +8,9 @@ export function usePwaInstall() {
 
   useEffect(() => {
     const handler = (e: any) => {
+      // Prevent the mini-infobar from appearing on mobile
       e.preventDefault();
+      // Stash the event so it can be triggered later.
       setDeferredPrompt(e);
       setIsInstallable(true);
     };
@@ -20,13 +22,16 @@ export function usePwaInstall() {
 
   const install = async () => {
     if (!deferredPrompt) return;
+    // Show the install prompt
     deferredPrompt.prompt();
+    // Wait for the user to respond to the prompt
     const { outcome } = await deferredPrompt.userChoice;
     if (outcome === 'accepted') {
       setIsInstallable(false);
+      setDeferredPrompt(null);
     }
-    setDeferredPrompt(null);
+    return outcome;
   };
 
-  return { isInstallable, install };
+  return { isInstallable, install, deferredPrompt };
 }
