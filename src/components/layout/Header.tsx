@@ -1,23 +1,58 @@
 
 "use client";
 
-import React from 'react';
-import { Menu, Search, Bell, Video, User, Download } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { Menu, Search, Bell, Video, User, Download, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
+import { usePwaInstall } from '@/hooks/use-pwa-install';
+import { useUser } from '@/firebase/auth/use-user';
+import { auth, getMessagingInstance } from '@/firebase/index';
+import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import { getToken } from 'firebase/messaging';
+import { vapidKey } from '@/firebase/config';
 
 export function Header() {
   const { toast } = useToast();
+  const { isInstallable, install } = usePwaInstall();
+  const { user, loading } = useUser();
 
-  const handleInstall = () => {
-    toast({
-      title: "Installing Monetize 2026",
-      description: "Adding to your home screen... Experience the full Telegram-integrated UX.",
-    });
+  const handleLogin = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      toast({ title: "Welcome back!", description: "Logged in successfully to your channel." });
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Login Failed", description: error.message });
+    }
   };
+
+  const handleLogout = () => signOut(auth);
+
+  const requestNotificationPermission = async () => {
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission === 'granted') {
+        const messaging = await getMessagingInstance();
+        if (messaging) {
+          const token = await getToken(messaging, { vapidKey });
+          console.log('FCM Token:', token);
+          toast({ title: "Notifications On", description: "You will now receive updates from Monetize 2026." });
+        }
+      }
+    } catch (error) {
+      console.error('Notification error:', error);
+    }
+  };
+
+  useEffect(() => {
+    if (user) {
+      requestNotificationPermission();
+    }
+  }, [user]);
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border/40 px-4 h-14 flex items-center justify-between">
@@ -47,22 +82,37 @@ export function Header() {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-4">
-        <Button 
-          onClick={handleInstall}
-          variant="outline" 
-          size="sm" 
-          className="hidden sm:flex items-center gap-2 rounded-full border-primary text-primary hover:bg-primary/10"
-        >
-          <Download className="h-4 w-4" />
-          Install App
-        </Button>
+        {isInstallable && (
+          <Button 
+            onClick={install}
+            variant="outline" 
+            size="sm" 
+            className="hidden sm:flex items-center gap-2 rounded-full border-primary text-primary hover:bg-primary/10"
+          >
+            <Download className="h-4 w-4" />
+            Install App
+          </Button>
+        )}
+        
         <Button variant="ghost" size="icon" className="relative">
           <Bell className="h-5 w-5" />
           <span className="absolute top-2 right-2.5 w-2 h-2 bg-primary rounded-full border-2 border-background"></span>
         </Button>
-        <Button variant="ghost" size="icon" className="rounded-full bg-secondary">
-          <User className="h-5 w-5" />
-        </Button>
+
+        {user ? (
+          <Button variant="ghost" size="icon" className="rounded-full bg-secondary overflow-hidden" onClick={handleLogout}>
+             {user.photoURL ? (
+               <img src={user.photoURL} alt="User" className="w-full h-full object-cover" />
+             ) : (
+               <User className="h-5 w-5" />
+             )}
+          </Button>
+        ) : (
+          <Button onClick={handleLogin} variant="default" size="sm" className="rounded-full gap-2 px-4 h-9">
+            <LogIn className="h-4 w-4" />
+            <span className="hidden sm:inline">Sign In</span>
+          </Button>
+        )}
       </div>
     </header>
   );
