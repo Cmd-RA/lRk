@@ -1,7 +1,9 @@
+
 "use client";
 
 import React from 'react';
 import { Header } from '@/components/layout/Header';
+import { DownloadBanner } from '@/components/layout/DownloadBanner';
 import { AppSidebar } from '@/components/layout/AppSidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
 import { VideoCard } from '@/components/video/VideoCard';
@@ -41,8 +43,9 @@ export default function Home() {
       <AppSidebar />
       <SidebarInset>
         <Header />
+        <DownloadBanner />
         <main className="flex-1 overflow-y-auto pb-20 md:pb-6">
-          <div className="sticky top-14 z-40 bg-background/95 backdrop-blur px-4 py-3 border-b border-border/10 flex gap-2 overflow-x-auto no-scrollbar">
+          <div className="sticky top-0 z-40 bg-background/95 backdrop-blur px-4 py-3 border-b border-border/10 flex gap-2 overflow-x-auto no-scrollbar">
             {categories.map((cat) => (
               <Badge 
                 key={cat} 

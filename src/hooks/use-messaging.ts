@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -15,14 +16,19 @@ export function useMessaging() {
 
   const requestPermission = async () => {
     try {
-      const messaging = await getMessagingInstance();
-      if (!messaging) {
-        console.warn("Messaging not supported in this browser");
+      if (!('Notification' in window)) {
+        console.warn("Notifications not supported in this browser");
         return;
       }
 
       const permission = await Notification.requestPermission();
       if (permission === 'granted') {
+        const messaging = await getMessagingInstance();
+        if (!messaging) {
+          console.warn("Messaging instance not available");
+          return;
+        }
+
         const currentToken = await getToken(messaging, { vapidKey });
         if (currentToken) {
           setToken(currentToken);
@@ -40,10 +46,20 @@ export function useMessaging() {
             title: "Notifications Enabled!",
             description: "You will now receive the latest updates directly.",
           });
+          
+          return true;
         }
+      } else if (permission === 'denied') {
+        toast({
+          variant: "destructive",
+          title: "Permission Denied",
+          description: "Please enable notifications in browser settings to get updates.",
+        });
       }
+      return false;
     } catch (error) {
       console.error("Messaging error:", error);
+      return false;
     }
   };
 
