@@ -9,7 +9,7 @@ import { VideoCard } from '@/components/video/VideoCard';
 import { getTelegramVideos, VideoMessage } from '@/app/lib/telegram-api';
 import { Badge } from '@/components/ui/badge';
 import { db } from '@/firebase';
-import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { collection, query, orderBy, limit, where } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
 
 const categories = ["All", "Tech", "Gaming", "Crypto", "AI", "Development", "Live", "Music"];
@@ -17,7 +17,13 @@ const categories = ["All", "Tech", "Gaming", "Crypto", "AI", "Development", "Liv
 export default function Home() {
   const [tgVideos, setTgVideos] = React.useState<VideoMessage[]>([]);
   
-  const videosQuery = query(collection(db, 'videos'), orderBy('createdAt', 'desc'), limit(20));
+  // Only show long-form videos on home page
+  const videosQuery = query(
+    collection(db, 'videos'), 
+    where('type', '==', 'video'),
+    orderBy('createdAt', 'desc'), 
+    limit(20)
+  );
   const { data: dbVideos, loading: dbLoading } = useCollection(videosQuery);
 
   React.useEffect(() => {

@@ -15,8 +15,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { useDoc } from '@/firebase/firestore/use-doc';
-import { Upload, Tv, LayoutDashboard, PlusCircle, DollarSign, Eye, TrendingUp, LogIn, LogOut, ShieldCheck, UserCircle } from 'lucide-react';
+import { Upload, Tv, LayoutDashboard, PlusCircle, DollarSign, Eye, TrendingUp, LogIn, LogOut, ShieldCheck, UserCircle, PlaySquare, Video as VideoIcon } from 'lucide-react';
 import { sendTelegramInteraction } from '@/app/lib/telegram-api';
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useUser();
@@ -27,6 +28,7 @@ export default function DashboardPage() {
   const [videoUrl, setVideoUrl] = useState("");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [description, setDescription] = useState("");
+  const [contentType, setContentType] = useState<"video" | "short">("video");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [stats, setStats] = useState({ totalViews: 0, earnings: 0 });
 
@@ -97,17 +99,18 @@ export default function DashboardPage() {
         thumbnail: thumbnailUrl || `https://picsum.photos/seed/${Math.random()}/640/360`,
         views: "0",
         timestamp: "Just now",
+        type: contentType,
         createdAt: new Date().toISOString()
       };
 
       await addDoc(collection(db, 'videos'), videoData);
       
-      await sendTelegramInteraction('COMMENT', videoTitle, {
+      await sendTelegramInteraction('COMMENT', `[${contentType.toUpperCase()}] ${videoTitle}`, {
         userName: channelData.name,
-        commentText: `New Video Uploaded! \nTitle: ${videoTitle}\nURL: ${videoUrl}`
+        commentText: `New ${contentType} Published! \nTitle: ${videoTitle}\nURL: ${videoUrl}`
       });
 
-      toast({ title: "Content Published!", description: "Your video is now live and synced to Telegram." });
+      toast({ title: "Content Published!", description: `${contentType === 'short' ? 'Short' : 'Video'} is now live.` });
       setVideoTitle("");
       setVideoUrl("");
       setThumbnailUrl("");
@@ -246,9 +249,21 @@ export default function DashboardPage() {
               {/* Upload Form */}
               <Card className="lg:col-span-3 border-white/5 bg-secondary/10 rounded-3xl">
                 <CardHeader>
-                  <div className="flex items-center gap-2">
-                    <PlusCircle className="h-5 w-5 text-primary" />
-                    <CardTitle>Create New Content</CardTitle>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <PlusCircle className="h-5 w-5 text-primary" />
+                      <CardTitle>Create New Content</CardTitle>
+                    </div>
+                    <Tabs defaultValue="video" className="w-[200px]" onValueChange={(v) => setContentType(v as any)}>
+                      <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="video" className="gap-2">
+                           <VideoIcon className="h-3 w-3" /> Video
+                        </TabsTrigger>
+                        <TabsTrigger value="short" className="gap-2">
+                           <PlaySquare className="h-3 w-3" /> Short
+                        </TabsTrigger>
+                      </TabsList>
+                    </Tabs>
                   </div>
                 </CardHeader>
                 <CardContent>
@@ -256,7 +271,7 @@ export default function DashboardPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-4">
                         <div className="space-y-2">
-                          <label className="text-sm font-medium">Video Title</label>
+                          <label className="text-sm font-medium">{contentType === 'short' ? 'Short Title' : 'Video Title'}</label>
                           <Input 
                             placeholder="A catchy title..." 
                             value={videoTitle}
@@ -266,7 +281,7 @@ export default function DashboardPage() {
                           />
                         </div>
                         <div className="space-y-2">
-                          <label className="text-sm font-medium">MP4 Video URL</label>
+                          <label className="text-sm font-medium">MP4 Content URL</label>
                           <Input 
                             placeholder="Direct .mp4 link" 
                             value={videoUrl}
@@ -296,7 +311,7 @@ export default function DashboardPage() {
                     </div>
                     <Button type="submit" disabled={isSubmitting} className="w-full gap-2 rounded-2xl h-14 text-lg font-bold shadow-lg shadow-primary/20">
                       <Upload className="h-5 w-5" /> 
-                      {isSubmitting ? "Publishing..." : "Publish to Feed"}
+                      {isSubmitting ? "Publishing..." : `Publish to ${contentType === 'short' ? 'Shorts' : 'Feed'}`}
                     </Button>
                   </form>
                 </CardContent>

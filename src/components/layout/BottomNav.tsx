@@ -2,7 +2,7 @@
 "use client";
 
 import React from 'react';
-import { Home, Plus, UserCircle } from 'lucide-react';
+import { Home, Plus, UserCircle, PlaySquare } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -15,6 +15,11 @@ export function BottomNav() {
       title: "Home", 
       icon: Home, 
       url: "/" 
+    },
+    { 
+      title: "Shorts", 
+      icon: PlaySquare, 
+      url: "/shorts" 
     },
     { 
       title: "Upload", 
@@ -30,7 +35,7 @@ export function BottomNav() {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/98 backdrop-blur-md border-t border-white/5 h-16 md:hidden flex items-center justify-around px-4 pb-safe">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background/98 backdrop-blur-md border-t border-white/5 h-16 md:hidden flex items-center justify-around px-2 pb-safe">
       {navItems.map((item, index) => {
         const isActive = pathname === item.url;
         

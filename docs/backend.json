@@ -25,9 +25,10 @@
         "thumbnail": { "type": "string" },
         "views": { "type": "string" },
         "timestamp": { "type": "string" },
+        "type": { "type": "string", "enum": ["video", "short"] },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["userId", "title", "videoUrl"]
+      "required": ["userId", "title", "videoUrl", "type"]
     }
   },
   "auth": {
