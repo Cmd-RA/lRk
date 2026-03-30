@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -32,7 +31,10 @@ export default function DashboardPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [stats, setStats] = useState({ totalViews: 0, earnings: 0 });
 
-  const channelRef = user ? doc(db, 'channels', user.uid) : null;
+  // Memoize document reference
+  const channelRef = React.useMemo(() => 
+    user ? doc(db, 'channels', user.uid) : null
+  , [user]);
   const { data: channelData, loading: channelLoading } = useDoc(channelRef);
 
   useEffect(() => {

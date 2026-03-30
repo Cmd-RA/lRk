@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -18,14 +17,20 @@ import { CheckCircle2, Share2, Info } from 'lucide-react';
 export default function CreatorPage() {
   const { userId } = useParams();
   
-  const channelRef = doc(db, 'channels', userId as string);
+  // Memoize document reference
+  const channelRef = React.useMemo(() => 
+    userId ? doc(db, 'channels', userId as string) : null
+  , [userId]);
   const { data: channel, loading: channelLoading } = useDoc(channelRef);
 
-  const videosQuery = query(
-    collection(db, 'videos'),
-    where('userId', '==', userId),
-    orderBy('createdAt', 'desc')
-  );
+  // Memoize query
+  const videosQuery = React.useMemo(() => 
+    userId ? query(
+      collection(db, 'videos'),
+      where('userId', '==', userId),
+      orderBy('createdAt', 'desc')
+    ) : null
+  , [userId]);
   const { data: videos, loading: videosLoading } = useCollection(videosQuery);
 
   if (channelLoading) return <div className="p-20 text-center animate-pulse">Loading Channel...</div>;

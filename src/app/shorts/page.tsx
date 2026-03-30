@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useRef, useState, useEffect } from 'react';
@@ -14,12 +13,14 @@ import { cn } from '@/lib/utils';
 import Image from 'next/image';
 
 export default function ShortsPage() {
-  const shortsQuery = query(
+  // Memoize the query to prevent infinite render loops
+  const shortsQuery = React.useMemo(() => query(
     collection(db, 'videos'), 
     where('type', '==', 'short'),
     orderBy('createdAt', 'desc'), 
     limit(10)
-  );
+  ), []);
+
   const { data: shorts, loading } = useCollection(shortsQuery);
 
   if (loading) return <div className="flex items-center justify-center min-h-screen animate-pulse text-primary font-bold">LOADING SHORTS...</div>;

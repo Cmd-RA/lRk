@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -17,13 +16,14 @@ const categories = ["All", "Tech", "Gaming", "Crypto", "AI", "Development", "Liv
 export default function Home() {
   const [tgVideos, setTgVideos] = React.useState<VideoMessage[]>([]);
   
-  // Only show long-form videos on home page
-  const videosQuery = query(
+  // Memoize the query to prevent infinite render loops
+  const videosQuery = React.useMemo(() => query(
     collection(db, 'videos'), 
     where('type', '==', 'video'),
     orderBy('createdAt', 'desc'), 
     limit(20)
-  );
+  ), []);
+
   const { data: dbVideos, loading: dbLoading } = useCollection(videosQuery);
 
   React.useEffect(() => {
