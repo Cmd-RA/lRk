@@ -1,4 +1,6 @@
 
+"use client";
+
 import React from 'react';
 import { Header } from '@/components/layout/Header';
 import { AppSidebar } from '@/components/layout/AppSidebar';
@@ -17,8 +19,11 @@ export default function SubscriptionsPage() {
           </div>
           <h1 className="text-2xl font-headline font-bold mb-2">Your Subscriptions</h1>
           <p className="text-muted-foreground max-w-md">
-            Follow your favorite Telegram channels and get instant updates as soon as new messages are posted.
+            Follow your favorite creators and get instant updates as soon as new content is posted.
           </p>
+          <div className="ad-placeholder mt-8 h-32 w-full max-w-2xl">
+            Subscription Feed Ad
+          </div>
         </main>
       </SidebarInset>
     </div>

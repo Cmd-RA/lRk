@@ -17,7 +17,6 @@ const categories = ["All", "Tech", "Gaming", "Crypto", "AI", "Development", "Liv
 export default function Home() {
   const [tgVideos, setTgVideos] = React.useState<VideoMessage[]>([]);
   
-  // Fetch user-uploaded videos from Firestore
   const videosQuery = query(collection(db, 'videos'), orderBy('createdAt', 'desc'), limit(20));
   const { data: dbVideos, loading: dbLoading } = useCollection(videosQuery);
 
@@ -29,7 +28,6 @@ export default function Home() {
     fetchTg();
   }, []);
 
-  // Combine both sources
   const allVideos = [...(dbVideos || []), ...tgVideos];
 
   return (
@@ -38,7 +36,6 @@ export default function Home() {
       <SidebarInset>
         <Header />
         <main className="flex-1 overflow-y-auto pb-20 md:pb-6">
-          {/* Categories bar */}
           <div className="sticky top-14 z-40 bg-background/95 backdrop-blur px-4 py-3 border-b border-border/10 flex gap-2 overflow-x-auto no-scrollbar">
             {categories.map((cat) => (
               <Badge 
@@ -52,19 +49,17 @@ export default function Home() {
           </div>
 
           <div className="p-4 sm:p-6 space-y-8">
-            {/* Top Ad Slot */}
-            <div className="ad-placeholder">
-              Advertisement Slot #1 (Header)
+            <div className="ad-placeholder h-32">
+              Google AdSense: Top Leaderboard
             </div>
 
             <div className="video-grid">
               {allVideos.map((video, index) => (
                 <React.Fragment key={video.id || index}>
                   <VideoCard video={video as any} />
-                  {/* Insert Ad every 4 videos */}
-                  {(index + 1) % 4 === 0 && (
+                  {(index + 1) % 6 === 0 && (
                     <div className="ad-placeholder col-span-full h-40">
-                      In-Feed Advertisement Slot
+                      In-Feed Video Advertisement
                     </div>
                   )}
                 </React.Fragment>
@@ -86,9 +81,8 @@ export default function Home() {
               )}
             </div>
 
-            {/* Bottom Ad Slot */}
-            <div className="ad-placeholder">
-              Advertisement Slot #2 (Footer)
+            <div className="ad-placeholder h-24">
+              Google AdSense: Footer Responsive
             </div>
           </div>
         </main>

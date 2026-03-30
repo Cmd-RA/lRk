@@ -1,4 +1,6 @@
 
+"use client";
+
 import React from 'react';
 import { Header } from '@/components/layout/Header';
 import { AppSidebar } from '@/components/layout/AppSidebar';
@@ -17,8 +19,11 @@ export default function ShortsPage() {
           </div>
           <h1 className="text-2xl font-headline font-bold mb-2">Shorts Feed</h1>
           <p className="text-muted-foreground max-w-md">
-            Dynamic vertical video content fetched directly from Telegram channels. Experience the future of micro-content.
+            Dynamic vertical video content fetched directly from your Telegram channels. Experience the future of micro-content.
           </p>
+          <div className="ad-placeholder mt-8 h-60 w-full max-w-sm">
+            Vertical Ad Slot (Shorts)
+          </div>
         </main>
       </SidebarInset>
     </div>
