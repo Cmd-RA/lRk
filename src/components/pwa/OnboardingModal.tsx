@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -13,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { usePwaInstall } from '@/hooks/use-pwa-install';
 import { useMessaging } from '@/hooks/use-messaging';
-import { Download, Bell, Smartphone, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Download, Bell, Smartphone, ShieldCheck, AlertCircle, X } from 'lucide-react';
 
 export function OnboardingModal() {
   const { isInstallable, install } = usePwaInstall();
