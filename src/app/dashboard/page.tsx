@@ -6,22 +6,21 @@ import { Header } from '@/components/layout/Header';
 import { AppSidebar } from '@/components/layout/AppSidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
 import { useUser } from '@/firebase/auth/use-user';
-import { db } from '@/firebase';
+import { db, auth } from '@/firebase';
 import { doc, setDoc, collection, addDoc, query, where, getDocs } from 'firebase/firestore';
+import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { useDoc } from '@/firebase/firestore/use-doc';
-import { Upload, Tv, LayoutDashboard, PlusCircle, DollarSign, Eye, TrendingUp, AlertCircle } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { Upload, Tv, LayoutDashboard, PlusCircle, DollarSign, Eye, TrendingUp, LogIn, LogOut, ShieldCheck, UserCircle } from 'lucide-react';
 import { sendTelegramInteraction } from '@/app/lib/telegram-api';
 
 export default function DashboardPage() {
   const { user, loading: authLoading } = useUser();
   const { toast } = useToast();
-  const router = useRouter();
   
   const [channelName, setChannelName] = useState("");
   const [videoTitle, setVideoTitle] = useState("");
@@ -33,12 +32,6 @@ export default function DashboardPage() {
 
   const channelRef = user ? doc(db, 'channels', user.uid) : null;
   const { data: channelData, loading: channelLoading } = useDoc(channelRef);
-
-  useEffect(() => {
-    if (!authLoading && !user) {
-      toast({ title: "Login Required", description: "Please sign in to access the Creator Studio." });
-    }
-  }, [user, authLoading, toast]);
 
   useEffect(() => {
     if (user) {
@@ -57,6 +50,18 @@ export default function DashboardPage() {
       fetchStats();
     }
   }, [user]);
+
+  const handleLogin = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      toast({ title: "Welcome back!", description: "Logged in successfully." });
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Login Failed", description: error.message });
+    }
+  };
+
+  const handleLogout = () => signOut(auth);
 
   const handleCreateChannel = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,7 +113,7 @@ export default function DashboardPage() {
       setThumbnailUrl("");
       setDescription("");
     } catch (error: any) {
-      toast({ variant: "destructive", title: "Upload Failed", description: "Ensure your Telegram credentials are correct." });
+      toast({ variant: "destructive", title: "Upload Failed", description: "Telegram Sync error." });
     } finally {
       setIsSubmitting(false);
     }
@@ -124,10 +129,24 @@ export default function DashboardPage() {
         <AppSidebar />
         <SidebarInset>
           <Header />
-          <main className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-4">
-            <AlertCircle className="h-16 w-16 text-muted-foreground/50" />
-            <h1 className="text-2xl font-bold">Sign in to start creating</h1>
-            <p className="text-muted-foreground">Join the Monetize 2026 community to upload and earn.</p>
+          <main className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-lg mx-auto">
+            <div className="w-24 h-24 bg-primary/10 rounded-3xl flex items-center justify-center mb-8 shadow-2xl shadow-primary/20">
+              <UserCircle className="h-12 w-12 text-primary" />
+            </div>
+            <h1 className="text-4xl font-headline font-bold mb-4 tracking-tight">Your Profile</h1>
+            <p className="text-muted-foreground mb-8 text-lg leading-relaxed">
+              Sign in to manage your channel, track earnings, and publish content to your audience.
+            </p>
+            <Button 
+              onClick={handleLogin} 
+              className="w-full h-14 rounded-2xl text-lg font-bold gap-3 shadow-xl shadow-primary/20 transition-all hover:scale-[1.02] active:scale-95"
+            >
+              <LogIn className="h-6 w-6" />
+              Sign In with Google
+            </Button>
+            <div className="mt-12 flex items-center gap-2 text-xs text-muted-foreground font-medium uppercase tracking-widest">
+              <ShieldCheck className="h-4 w-4" /> Secure 2026 Gateway
+            </div>
           </main>
         </SidebarInset>
       </div>
@@ -140,40 +159,47 @@ export default function DashboardPage() {
       <SidebarInset>
         <Header />
         <main className="flex-1 p-4 md:p-8 max-w-6xl mx-auto w-full pb-24">
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
             <div className="flex items-center gap-3">
-              <LayoutDashboard className="h-8 w-8 text-primary" />
+              <div className="bg-primary/20 p-2 rounded-xl">
+                <LayoutDashboard className="h-8 w-8 text-primary" />
+              </div>
               <h1 className="text-3xl font-headline font-bold">Creator Studio</h1>
             </div>
-            {channelData && (
-              <Button variant="outline" className="gap-2 rounded-full" asChild>
-                <a href={`/channel/${user.uid}`}>
-                  <Tv className="h-4 w-4" /> View My Channel
-                </a>
+            <div className="flex gap-2">
+              {channelData && (
+                <Button variant="outline" className="gap-2 rounded-full h-10 px-6 border-white/10 hover:bg-secondary" asChild>
+                  <a href={`/channel/${user.uid}`}>
+                    <Tv className="h-4 w-4" /> My Channel
+                  </a>
+                </Button>
+              )}
+              <Button variant="ghost" onClick={handleLogout} className="rounded-full h-10 px-6 gap-2 text-muted-foreground hover:text-foreground">
+                <LogOut className="h-4 w-4" /> Logout
               </Button>
-            )}
+            </div>
           </div>
 
           {!channelData ? (
-            <Card className="border-primary/20 bg-primary/5 shadow-2xl">
-              <CardHeader>
-                <CardTitle>Setup Your Channel</CardTitle>
-                <CardDescription>Start your monetization journey by choosing a unique name.</CardDescription>
+            <Card className="border-primary/20 bg-primary/5 shadow-2xl rounded-3xl overflow-hidden">
+              <CardHeader className="bg-primary/5 pb-8">
+                <CardTitle className="text-3xl font-headline">Setup Your Identity</CardTitle>
+                <CardDescription className="text-lg">Choose a unique channel name to start your monetization journey.</CardDescription>
               </CardHeader>
-              <CardContent>
-                <form onSubmit={handleCreateChannel} className="space-y-4">
+              <CardContent className="pt-8">
+                <form onSubmit={handleCreateChannel} className="space-y-6">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Channel Name</label>
+                    <label className="text-sm font-bold uppercase tracking-widest text-primary">Channel Name</label>
                     <Input 
-                      placeholder="e.g. My Awesome Channel" 
+                      placeholder="e.g. Future Tech Labs" 
                       value={channelName}
                       onChange={(e) => setChannelName(e.target.value)}
                       required
-                      className="bg-background"
+                      className="bg-background h-14 rounded-2xl border-white/5 focus-visible:ring-primary text-lg"
                     />
                   </div>
-                  <Button type="submit" disabled={isSubmitting} className="w-full rounded-full h-12 font-bold text-lg">
-                    {isSubmitting ? "Creating..." : "Launch Channel"}
+                  <Button type="submit" disabled={isSubmitting} className="w-full rounded-2xl h-16 font-bold text-xl shadow-lg shadow-primary/20">
+                    {isSubmitting ? "Processing..." : "Launch Channel"}
                   </Button>
                 </form>
               </CardContent>
@@ -182,34 +208,34 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               {/* Stats Section */}
               <div className="lg:col-span-4 grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                <Card className="bg-secondary/20 border-white/5">
+                <Card className="bg-secondary/20 border-white/5 rounded-2xl">
                   <CardContent className="pt-6">
                     <div className="flex items-center gap-4">
                       <div className="bg-primary/20 p-3 rounded-xl"><Eye className="text-primary h-6 w-6" /></div>
                       <div>
-                        <p className="text-xs text-muted-foreground font-bold uppercase">Total Views</p>
+                        <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Total Views</p>
                         <h2 className="text-2xl font-bold">{stats.totalViews.toLocaleString()}</h2>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
-                <Card className="bg-secondary/20 border-white/5">
+                <Card className="bg-secondary/20 border-white/5 rounded-2xl">
                   <CardContent className="pt-6">
                     <div className="flex items-center gap-4">
                       <div className="bg-green-500/20 p-3 rounded-xl"><DollarSign className="text-green-500 h-6 w-6" /></div>
                       <div>
-                        <p className="text-xs text-muted-foreground font-bold uppercase">Estimated Revenue</p>
+                        <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Est. Revenue</p>
                         <h2 className="text-2xl font-bold">${stats.earnings.toFixed(2)}</h2>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
-                <Card className="bg-secondary/20 border-white/5">
+                <Card className="bg-secondary/20 border-white/5 rounded-2xl">
                   <CardContent className="pt-6">
                     <div className="flex items-center gap-4">
                       <div className="bg-blue-500/20 p-3 rounded-xl"><TrendingUp className="text-blue-500 h-6 w-6" /></div>
                       <div>
-                        <p className="text-xs text-muted-foreground font-bold uppercase">Growth Rate</p>
+                        <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">Growth</p>
                         <h2 className="text-2xl font-bold">+12.4%</h2>
                       </div>
                     </div>
@@ -218,11 +244,11 @@ export default function DashboardPage() {
               </div>
 
               {/* Upload Form */}
-              <Card className="lg:col-span-3 border-white/5 bg-secondary/10">
+              <Card className="lg:col-span-3 border-white/5 bg-secondary/10 rounded-3xl">
                 <CardHeader>
                   <div className="flex items-center gap-2">
                     <PlusCircle className="h-5 w-5 text-primary" />
-                    <CardTitle>Upload New Content</CardTitle>
+                    <CardTitle>Create New Content</CardTitle>
                   </div>
                 </CardHeader>
                 <CardContent>
@@ -236,51 +262,53 @@ export default function DashboardPage() {
                             value={videoTitle}
                             onChange={(e) => setVideoTitle(e.target.value)}
                             required
-                            className="bg-background"
+                            className="bg-background rounded-xl border-white/5"
                           />
                         </div>
                         <div className="space-y-2">
-                          <label className="text-sm font-medium">Video URL (.mp4 direct)</label>
+                          <label className="text-sm font-medium">MP4 Video URL</label>
                           <Input 
-                            placeholder="https://example.com/video.mp4" 
+                            placeholder="Direct .mp4 link" 
                             value={videoUrl}
                             onChange={(e) => setVideoUrl(e.target.value)}
-                            className="bg-background"
+                            className="bg-background rounded-xl border-white/5"
                           />
                         </div>
                         <div className="space-y-2">
                           <label className="text-sm font-medium">Thumbnail URL</label>
                           <Input 
-                            placeholder="https://example.com/image.jpg" 
+                            placeholder="Image URL" 
                             value={thumbnailUrl}
                             onChange={(e) => setThumbnailUrl(e.target.value)}
-                            className="bg-background"
+                            className="bg-background rounded-xl border-white/5"
                           />
                         </div>
                       </div>
                       <div className="space-y-2">
                         <label className="text-sm font-medium">Description</label>
                         <Textarea 
-                          placeholder="What is this video about?" 
-                          className="min-h-[190px] bg-background"
+                          placeholder="What's the story?" 
+                          className="min-h-[190px] bg-background rounded-xl border-white/5 resize-none"
                           value={description}
                           onChange={(e) => setDescription(e.target.value)}
                         />
                       </div>
                     </div>
-                    <Button type="submit" disabled={isSubmitting} className="w-full gap-2 rounded-full h-12 text-lg font-bold shadow-lg shadow-primary/20">
+                    <Button type="submit" disabled={isSubmitting} className="w-full gap-2 rounded-2xl h-14 text-lg font-bold shadow-lg shadow-primary/20">
                       <Upload className="h-5 w-5" /> 
-                      {isSubmitting ? "Publishing..." : "Publish Content"}
+                      {isSubmitting ? "Publishing..." : "Publish to Feed"}
                     </Button>
                   </form>
                 </CardContent>
               </Card>
 
-              {/* Ad Space */}
+              {/* Sidebar Ad Space */}
               <div className="lg:col-span-1 space-y-6">
-                <div className="ad-placeholder h-[450px] flex-col gap-4">
-                  <DollarSign className="h-10 w-10 opacity-10" />
-                  <span className="text-[10px]">Premium Creator Ad Slot</span>
+                <div className="ad-placeholder h-[450px] flex-col gap-4 bg-secondary/20 rounded-3xl border-dashed border-white/10">
+                  <div className="bg-primary/10 p-4 rounded-full">
+                    <DollarSign className="h-8 w-8 text-primary/40" />
+                  </div>
+                  <span className="text-[10px] text-center px-4 font-bold opacity-30">Creator Optimized Ad Slot</span>
                 </div>
               </div>
             </div>
