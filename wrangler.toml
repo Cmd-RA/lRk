@@ -1,0 +1,9 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "monetize-2026"
+main = "index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+# Keys are already hardcoded in the application logic
+
+    
