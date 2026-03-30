@@ -1,15 +1,36 @@
+
+"use client";
+
 import React from 'react';
 import { Header } from '@/components/layout/Header';
 import { AppSidebar } from '@/components/layout/AppSidebar';
 import { SidebarInset } from '@/components/ui/sidebar';
 import { VideoCard } from '@/components/video/VideoCard';
-import { getTelegramVideos } from '@/app/lib/telegram-api';
+import { getTelegramVideos, VideoMessage } from '@/app/lib/telegram-api';
 import { Badge } from '@/components/ui/badge';
+import { db } from '@/firebase';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { useCollection } from '@/firebase/firestore/use-collection';
 
 const categories = ["All", "Tech", "Gaming", "Crypto", "AI", "Development", "Live", "Music"];
 
-export default async function Home() {
-  const videos = await getTelegramVideos();
+export default function Home() {
+  const [tgVideos, setTgVideos] = React.useState<VideoMessage[]>([]);
+  
+  // Fetch user-uploaded videos from Firestore
+  const videosQuery = query(collection(db, 'videos'), orderBy('createdAt', 'desc'), limit(20));
+  const { data: dbVideos, loading: dbLoading } = useCollection(videosQuery);
+
+  React.useEffect(() => {
+    async function fetchTg() {
+      const videos = await getTelegramVideos();
+      setTgVideos(videos);
+    }
+    fetchTg();
+  }, []);
+
+  // Combine both sources
+  const allVideos = [...(dbVideos || []), ...tgVideos];
 
   return (
     <div className="flex min-h-screen w-full bg-background">
@@ -37,9 +58,9 @@ export default async function Home() {
             </div>
 
             <div className="video-grid">
-              {videos.map((video, index) => (
-                <React.Fragment key={video.id}>
-                  <VideoCard video={video} />
+              {allVideos.map((video, index) => (
+                <React.Fragment key={video.id || index}>
+                  <VideoCard video={video as any} />
                   {/* Insert Ad every 4 videos */}
                   {(index + 1) % 4 === 0 && (
                     <div className="ad-placeholder col-span-full h-40">
@@ -48,6 +69,21 @@ export default async function Home() {
                   )}
                 </React.Fragment>
               ))}
+              
+              {dbLoading && tgVideos.length === 0 && (
+                 [1,2,3,4,5,6].map(i => (
+                    <div key={i} className="flex flex-col gap-3 animate-pulse">
+                      <div className="aspect-video bg-secondary rounded-xl" />
+                      <div className="flex gap-3">
+                        <div className="w-9 h-9 rounded-full bg-secondary" />
+                        <div className="flex-1 space-y-2">
+                          <div className="h-4 bg-secondary rounded w-3/4" />
+                          <div className="h-3 bg-secondary rounded w-1/2" />
+                        </div>
+                      </div>
+                    </div>
+                 ))
+              )}
             </div>
 
             {/* Bottom Ad Slot */}

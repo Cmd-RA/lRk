@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useEffect } from 'react';
-import { Menu, Search, Bell, Video, User, Download, LogIn } from 'lucide-react';
+import { Search, Bell, Video, User, Download, LogIn, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -18,7 +18,7 @@ import { vapidKey } from '@/firebase/config';
 export function Header() {
   const { toast } = useToast();
   const { isInstallable, install } = usePwaInstall();
-  const { user, loading } = useUser();
+  const { user } = useUser();
 
   const handleLogin = async () => {
     const provider = new GoogleAuthProvider();
@@ -94,13 +94,22 @@ export function Header() {
           </Button>
         )}
         
+        {user && (
+          <Link href="/dashboard">
+            <Button variant="ghost" size="sm" className="hidden sm:flex items-center gap-2 rounded-full font-bold">
+              <LayoutDashboard className="h-4 w-4 text-primary" />
+              Studio
+            </Button>
+          </Link>
+        )}
+
         <Button variant="ghost" size="icon" className="relative">
           <Bell className="h-5 w-5" />
           <span className="absolute top-2 right-2.5 w-2 h-2 bg-primary rounded-full border-2 border-background"></span>
         </Button>
 
         {user ? (
-          <Button variant="ghost" size="icon" className="rounded-full bg-secondary overflow-hidden" onClick={handleLogout}>
+          <Button variant="ghost" size="icon" className="rounded-full bg-secondary overflow-hidden ring-2 ring-primary/20" onClick={handleLogout}>
              {user.photoURL ? (
                <img src={user.photoURL} alt="User" className="w-full h-full object-cover" />
              ) : (
@@ -108,7 +117,7 @@ export function Header() {
              )}
           </Button>
         ) : (
-          <Button onClick={handleLogin} variant="default" size="sm" className="rounded-full gap-2 px-4 h-9">
+          <Button onClick={handleLogin} variant="default" size="sm" className="rounded-full gap-2 px-4 h-9 font-bold">
             <LogIn className="h-4 w-4" />
             <span className="hidden sm:inline">Sign In</span>
           </Button>

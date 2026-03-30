@@ -1,0 +1,46 @@
+
+{
+  "entities": {
+    "Channel": {
+      "title": "Channel",
+      "description": "Information about a user's creator channel.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name"]
+    },
+    "Video": {
+      "title": "Video",
+      "description": "Metadata for a video uploaded by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "channelName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "thumbnail": { "type": "string" },
+        "views": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "videoUrl"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/channels/{userId}": {
+      "schema": "Channel",
+      "description": "User channel profiles."
+    },
+    "/videos/{videoId}": {
+      "schema": "Video",
+      "description": "Global user-uploaded videos."
+    }
+  }
+}
