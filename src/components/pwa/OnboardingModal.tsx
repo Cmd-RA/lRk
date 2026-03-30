@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { usePwaInstall } from '@/hooks/use-pwa-install';
 import { useMessaging } from '@/hooks/use-messaging';
-import { Download, Bell, Smartphone, ShieldCheck, AlertCircle, X } from 'lucide-react';
+import { Download, Bell, Smartphone, ShieldCheck, X } from 'lucide-react';
 
 export function OnboardingModal() {
   const { isInstallable, install } = usePwaInstall();
@@ -22,7 +22,7 @@ export function OnboardingModal() {
   const [showReminder, setShowReminder] = useState(false);
 
   useEffect(() => {
-    // Initial immediate trigger
+    // Initial immediate trigger check
     const hasSeenOnboarding = localStorage.getItem('onboarding_seen');
     const isStandalone = typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches;
 
@@ -35,16 +35,14 @@ export function OnboardingModal() {
   }, []);
 
   useEffect(() => {
-    // Persistent 30-second reminder logic
-    if (step === 'closed') {
-      const interval = setInterval(() => {
-        const permission = typeof Notification !== 'undefined' ? Notification.permission : 'denied';
-        if (permission !== 'granted') {
-          setShowReminder(true);
-        }
-      }, 30000); // 30 seconds
-      return () => clearInterval(interval);
-    }
+    // Aggressive 30-second reminder logic
+    const interval = setInterval(() => {
+      if (typeof Notification !== 'undefined' && Notification.permission !== 'granted' && step === 'closed') {
+        setShowReminder(true);
+      }
+    }, 30000); // 30 seconds
+    
+    return () => clearInterval(interval);
   }, [step]);
 
   const handleInstall = async () => {
@@ -57,8 +55,10 @@ export function OnboardingModal() {
   };
 
   const handleEnableNotifications = async () => {
-    await requestPermission();
-    completeOnboarding();
+    const granted = await requestPermission();
+    if (granted) {
+      completeOnboarding();
+    }
   };
 
   const completeOnboarding = () => {
@@ -71,6 +71,7 @@ export function OnboardingModal() {
 
   return (
     <>
+      {/* Primary Onboarding Dialog */}
       <Dialog open={step !== 'closed'} onOpenChange={() => {}}>
         <DialogContent className="sm:max-w-[425px] bg-background border-primary/20 p-0 overflow-hidden rounded-3xl">
           <div className="bg-primary/10 h-32 flex items-center justify-center relative overflow-hidden">
@@ -144,21 +145,21 @@ export function OnboardingModal() {
         </DialogContent>
       </Dialog>
 
-      {/* Aggressive Sticky Notification Reminder */}
+      {/* Persistent Top-Center Notification Reminder */}
       {showReminder && step === 'closed' && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] w-[90%] max-w-sm bg-background border border-primary/40 rounded-2xl shadow-2xl p-4 flex items-center gap-4 animate-in slide-in-from-top-4 duration-500">
           <div className="bg-primary/20 p-3 rounded-full">
             <Bell className="h-6 w-6 text-primary animate-pulse" />
           </div>
           <div className="flex-1">
-            <p className="text-xs font-bold uppercase text-primary tracking-widest mb-0.5">Notification Reminder</p>
+            <p className="text-xs font-bold uppercase text-primary tracking-widest mb-0.5">Notification Alert</p>
             <p className="text-[13px] font-medium leading-tight">🔔 ज़रूरी अपडेट मिस न करें! कृपया नोटिफिकेशन ऑन करें।</p>
           </div>
           <div className="flex flex-col gap-2">
             <Button 
               size="sm" 
               onClick={handleEnableNotifications}
-              className="h-8 rounded-lg px-4 text-[11px] font-bold"
+              className="h-8 rounded-lg px-4 text-[11px] font-bold shadow-lg shadow-primary/20"
             >
               Allow
             </Button>

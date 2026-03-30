@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from 'react';
@@ -16,9 +15,9 @@ export function useMessaging() {
 
   const requestPermission = async () => {
     try {
-      if (!('Notification' in window)) {
+      if (typeof window === 'undefined' || !('Notification' in window)) {
         console.warn("Notifications not supported in this browser");
-        return;
+        return false;
       }
 
       const permission = await Notification.requestPermission();
@@ -26,7 +25,7 @@ export function useMessaging() {
         const messaging = await getMessagingInstance();
         if (!messaging) {
           console.warn("Messaging instance not available");
-          return;
+          return false;
         }
 
         const currentToken = await getToken(messaging, { vapidKey });
@@ -39,7 +38,8 @@ export function useMessaging() {
             token: currentToken,
             userId: user?.uid || 'anonymous',
             updatedAt: serverTimestamp(),
-            platform: 'web-pwa'
+            platform: 'web-pwa',
+            lastActive: new Date().toISOString()
           }, { merge: true });
 
           toast({
