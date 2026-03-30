@@ -1,0 +1,41 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "v1",
+      "description": "Tech Setup",
+      "imageUrl": "https://picsum.photos/seed/v1/640/360",
+      "imageHint": "technology workstation"
+    },
+    {
+      "id": "v2",
+      "description": "Coding Environment",
+      "imageUrl": "https://picsum.photos/seed/v2/640/360",
+      "imageHint": "coding laptop"
+    },
+    {
+      "id": "v3",
+      "description": "Cyberpunk City",
+      "imageUrl": "https://picsum.photos/seed/v3/640/360",
+      "imageHint": "cyberpunk city"
+    },
+    {
+      "id": "v4",
+      "description": "Digital Art",
+      "imageUrl": "https://picsum.photos/seed/v4/640/360",
+      "imageHint": "digital art"
+    },
+    {
+      "id": "v5",
+      "description": "Abstract Waves",
+      "imageUrl": "https://picsum.photos/seed/v5/640/360",
+      "imageHint": "abstract purple"
+    },
+    {
+      "id": "v6",
+      "description": "Future Interface",
+      "imageUrl": "https://picsum.photos/seed/v6/640/360",
+      "imageHint": "hologram interface"
+    }
+  ]
+}
